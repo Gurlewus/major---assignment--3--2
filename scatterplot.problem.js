@@ -104,8 +104,7 @@ function scatter_plot(data,
 
     function brushStart() {
         // if no selection already exists, remove the class
-        const selection = d3.brushSelection(this);
-        if (!selection) {
+        if (d3.brushSelection(this)[0][0] === d3.brushSelection(this)[1][0]) {
             ////////////////////////////////////////////////////////////////////////
             ////////////////////////////////////////////////////////////////////////
             ////////////////////////////////////////////////////////////////////////
@@ -113,7 +112,6 @@ function scatter_plot(data,
             ////////////////////////////////////////////////////////////////////////
             ////////////////////////////////////////////////////////////////////////
             ////////////////////////////////////////////////////////////////////////
-            d3.selectAll("circle").classed("selected", false);
         }
     }
 
@@ -121,11 +119,7 @@ function scatter_plot(data,
         // Get brush selection bounds
         let selected_coordinates = d3.brushSelection(this); // values on the screen
 
-        if (!selected_coordinates) {
-            d3.selectAll("circle").classed("selected", false);
-            document.dispatchEvent(new Event("brushchange"));
-            return;
-        }
+        if (!selected_coordinates) return; // Exit if no selection exists
 
         const X1 = xScale.invert(selected_coordinates[0][0]);
         const X2 = xScale.invert(selected_coordinates[1][0]);
@@ -139,7 +133,6 @@ function scatter_plot(data,
             }
             return false;
         });
-        document.dispatchEvent(new Event("brushchange"));
 
     }
 
@@ -162,22 +155,6 @@ function scatter_plot(data,
         .attr("width","40")
         .attr("height","40")
         .attr("class",d=>d)
-        .on("mouseover", function(event, country) {
-            d3.selectAll("circle")
-                .filter(d => d[colorCol] === country)
-                .classed("legendSelect", true);
-            d3.selectAll("rect")
-                .filter(d => d === country)
-                .classed("legendSelect", true);
-        })
-        .on("mouseout", function(event, country) {
-            d3.selectAll("circle")
-                .filter(d => d[colorCol] === country)
-                .classed("legendSelect", false);
-            d3.selectAll("rect")
-                .filter(d => d === country)
-                .classed("legendSelect", false);
-        })
     ////////////////////////////////////////////////////////////////////////
     ////////////////////////////////////////////////////////////////////////
     ////////////////////////////////////////////////////////////////////////
