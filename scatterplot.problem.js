@@ -144,7 +144,7 @@ function scatter_plot(data,
         .attr("class","marginContainer")
     if(legend.length===0){legend=colorCategories}
 
-    const legends_items = legendContainer.selectAll("legends")
+    const legends_items = legendContainer.selectAll("g")
         .data(legend)
         .join("g")
         .attr("transform",(d,i)=>`translate(${0},${i*45})`)
