@@ -37,7 +37,7 @@ circle{
     fill-opacity: 1;
 }
 .legendSelect{
-    fill-opacity: 1;
+    fill-opacity: .05;
     stroke: black;
     stroke-width: 2px;
 }
