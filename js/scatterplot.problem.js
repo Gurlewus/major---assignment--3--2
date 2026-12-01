@@ -95,31 +95,29 @@ function scatter_plot(data,
         .on("start",  brushStart)
         .on("brush end", brushed)
         .extent([
-            [margin, margin],
-            [1000-margin,1000-margin]
+            [0, 0],
+            [1000, 1000]
         ]);
 
     Fig.call(brush);
     
 
-    function brushStart() {
-        // if no selection already exists, remove the class
-        if (d3.brushSelection(this)[0][0] === d3.brushSelection(this)[1][0]) {
-            ////////////////////////////////////////////////////////////////////////
-            ////////////////////////////////////////////////////////////////////////
-            ////////////////////////////////////////////////////////////////////////
-            // Missing Part 4
-            ////////////////////////////////////////////////////////////////////////
-            ////////////////////////////////////////////////////////////////////////
-            ////////////////////////////////////////////////////////////////////////
+    function brushStart(event) {
+        if (!event.selection) {
+            d3.selectAll("circle").classed("selected", false);
+            document.dispatchEvent(new Event("brushchange"));
         }
     }
 
-    function brushed() {
+    function brushed(event) {
         // Get brush selection bounds
-        let selected_coordinates = d3.brushSelection(this); // values on the screen
+        const selected_coordinates = event.selection;
 
-        if (!selected_coordinates) return; // Exit if no selection exists
+        if (!selected_coordinates) {
+            d3.selectAll("circle").classed("selected", false);
+            document.dispatchEvent(new Event("brushchange"));
+            return;
+        }
 
         const X1 = xScale.invert(selected_coordinates[0][0]);
         const X2 = xScale.invert(selected_coordinates[1][0]);
@@ -133,6 +131,7 @@ function scatter_plot(data,
             }
             return false;
         });
+        document.dispatchEvent(new Event("brushchange"));
 
     }
 
@@ -149,19 +148,29 @@ function scatter_plot(data,
         .join("g")
         .attr("transform",(d,i)=>`translate(${0},${i*45})`)
 
+    legends_items
+        .on("mouseover", function(event, country) {
+            d3.selectAll("circle")
+                .filter(d => d[colorCol] === country)
+                .classed("legendSelect", true);
+            d3.selectAll("rect")
+                .filter(d => d === country)
+                .classed("legendSelect", true);
+        })
+        .on("mouseout", function(event, country) {
+            d3.selectAll("circle")
+                .filter(d => d[colorCol] === country)
+                .classed("legendSelect", false);
+            d3.selectAll("rect")
+                .filter(d => d === country)
+                .classed("legendSelect", false);
+        });
 
     legends_items.append("rect")
         .attr("fill",d=>color(d))
         .attr("width","40")
         .attr("height","40")
         .attr("class",d=>d)
-    ////////////////////////////////////////////////////////////////////////
-    ////////////////////////////////////////////////////////////////////////
-    ////////////////////////////////////////////////////////////////////////
-    // Missing Part 5
-    ////////////////////////////////////////////////////////////////////////
-    ////////////////////////////////////////////////////////////////////////
-    ////////////////////////////////////////////////////////////////////////
     legends_items
         .append("text")
         .text(d=>d)
