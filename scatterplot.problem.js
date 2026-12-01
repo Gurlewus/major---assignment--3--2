@@ -155,13 +155,24 @@ function scatter_plot(data,
         .attr("width","40")
         .attr("height","40")
         .attr("class",d=>d)
-    ////////////////////////////////////////////////////////////////////////
-    ////////////////////////////////////////////////////////////////////////
-    ////////////////////////////////////////////////////////////////////////
-    // Missing Part 5
-    ////////////////////////////////////////////////////////////////////////
-    ////////////////////////////////////////////////////////////////////////
-    ////////////////////////////////////////////////////////////////////////
+    .on("mouseover", function(event, country) {
+    d3.selectAll("circle")
+        .filter(d => d[colorCol] === country)
+        .classed("legendSelect", true);
+
+    d3.selectAll("rect")
+        .filter(d => d === country)
+        .classed("legendSelect", true);
+})
+.on("mouseout", function(event, country) {
+    d3.selectAll("circle")
+        .filter(d => d[colorCol] === country)
+        .classed("legendSelect", false);
+
+    d3.selectAll("rect")
+        .filter(d => d === country)
+        .classed("legendSelect", false);
+});
     legends_items
         .append("text")
         .text(d=>d)
